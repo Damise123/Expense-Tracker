@@ -46,5 +46,9 @@ while True:
         break
     elif choice == "1":
         add_expenses(expenses)
+    elif choice == "2":
+        for expense in expenses:
+            amount = expense["amount"]/100
+            print(f"{expense["category"]} : €{amount:.2f}")
 
 
