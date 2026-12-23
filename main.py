@@ -1,5 +1,5 @@
 from calculations import total_by_category
-from expenses import add_expense
+from expenses import add_expense, delete_expense
 from storage import save_expenses, load_expenses
 
 def get_positive_integer(prompt):
