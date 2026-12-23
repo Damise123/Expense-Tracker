@@ -13,6 +13,7 @@ for i in range(items):
                 amount = int(input("Enter amount in cents: "))
                 if amount<=0:
                      continue
+                     print("Amount must be greater than zero.")
                 break
             except ValueError:
                 print("Please enter a valid number.")
