@@ -2,5 +2,81 @@
     {
         "category": "door",
         "amount": 111100
+    },
+    {
+        "category": "Coffee",
+        "amount": 245
+    },
+    {
+        "category": "Food",
+        "amount": 1446
+    },
+    {
+        "category": "Entertainment",
+        "amount": 742
+    },
+    {
+        "category": "Entertainment",
+        "amount": 936
+    },
+    {
+        "category": "Transport",
+        "amount": 534
+    },
+    {
+        "category": "Groceries",
+        "amount": 836
+    },
+    {
+        "category": "Groceries",
+        "amount": 620
+    },
+    {
+        "category": "Books",
+        "amount": 2416
+    },
+    {
+        "category": "Groceries",
+        "amount": 1961
+    },
+    {
+        "category": "Food",
+        "amount": 365
+    },
+    {
+        "category": "Transport",
+        "amount": 416
+    },
+    {
+        "category": "Entertainment",
+        "amount": 1469
+    },
+    {
+        "category": "Food",
+        "amount": 986
+    },
+    {
+        "category": "Coffee",
+        "amount": 356
+    },
+    {
+        "category": "Transport",
+        "amount": 554
+    },
+    {
+        "category": "Food",
+        "amount": 477
+    },
+    {
+        "category": "Books",
+        "amount": 2600
+    },
+    {
+        "category": "Books",
+        "amount": 2064
+    },
+    {
+        "category": "Coffee",
+        "amount": 263
     }
 ]
