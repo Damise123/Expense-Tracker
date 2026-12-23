@@ -7,7 +7,15 @@ items = int(input("How many items do you want to add:"))
 
 for i in range(items):
         category = input("Enter the expense category: ")
-        amount = int(input("Enter amount in cents: "))
+        while True:
+            try:
+                
+                amount = int(input("Enter amount in cents: "))
+                if amount<=0:
+                     continue
+                break
+            except ValueError:
+                print("Please enter a valid number.")
         add_expense(expenses, category, amount)
 print(expenses)
 

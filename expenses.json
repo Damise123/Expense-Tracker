@@ -78,5 +78,13 @@
     {
         "category": "Coffee",
         "amount": 263
+    },
+    {
+        "category": "Door",
+        "amount": 1050
+    },
+    {
+        "category": "Transport",
+        "amount": 10000
     }
 ]
