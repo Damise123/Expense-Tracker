@@ -10,4 +10,5 @@ for expense in expenses:
     total = total + expense["amount"]
     print(expense["category"], ":", expense["amount"])
 
-print(total)
+print(f"total of expense is {total} ")
+
