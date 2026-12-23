@@ -13,9 +13,13 @@ totals={}
 for expense in expenses:
     category = expense["category"]
     amount = expense["amount"]
-    total = total + amount
+    total += amount
+    if category in totals:
+        totals[category] += amount
+    else:
+        totals[category] = amount
     
     print(category, ":", amount)
 
 print(f"total of expense is {total} ")
-
+print(totals)
