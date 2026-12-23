@@ -23,3 +23,21 @@ for expense in expenses:
 
 print(f"total of expense is {total} ")
 print(totals)
+
+
+def total_by_category(expenses):
+    totals={}
+    for expense in expenses:
+        category = expense["category"]
+        amount = expense["amount"]
+        if category in totals:
+            totals[category] += amount
+        else:
+            totals[category] = amount
+        
+    
+
+    return totals
+
+result = total_by_category(expenses)
+print(result)
