@@ -94,5 +94,13 @@
     {
         "category": "Door ",
         "amount": 5090
+    },
+    {
+        "category": "Transport ",
+        "amount": 20
+    },
+    {
+        "category": "door",
+        "amount": 1050
     }
 ]
