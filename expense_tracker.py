@@ -1,5 +1,6 @@
 from calculations import total_by_category
 from expenses import add_expense
+from storage import save_expenses
 
 expenses = []
 items = int(input("How many items do you want to add:"))
@@ -18,4 +19,4 @@ for category, amount in result.items():
 total = sum(result.values())/100
 print(f"The total is €{total:.2f}")
 
-
+save_expenses(expenses)
