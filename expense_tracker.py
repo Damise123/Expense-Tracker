@@ -44,5 +44,7 @@ while True:
     choice = input("Choose an option: ")
     if choice == "4":
         break
+    elif choice == "1":
+        add_expenses(expenses)
 
 
