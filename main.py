@@ -32,27 +32,30 @@ def show_summary(expenses):
     total = sum(result.values()) / 100
     print(f"The total is €{total:.2f}")
 
+def main():
+ 
+    expenses = load_expenses()
+    while True:
+        print("\n=== Expense Tracker ===")
+        print("1. Add expenses")
+        print("2. View all expenses")
+        print("3. View spending summary")
+        print("4. Exit")
 
-expenses = load_expenses()
-while True:
-    print("\n=== Expense Tracker ===")
-    print("1. Add expenses")
-    print("2. View all expenses")
-    print("3. View spending summary")
-    print("4. Exit")
-
-    choice = input("Choose an option: ")
-    if choice == "4":
-        break
-    elif choice == "1":
-        add_expenses(expenses)
-    elif choice == "2":
-        for expense in expenses:
-            amount = expense["amount"]/100
-            print(f"{expense["category"]} : €{amount:.2f}")
-    elif choice == "3":
-        show_summary(expenses)
-    else: 
-        print("Invalid option. Please choose between 1 and 4.")
+        choice = input("Choose an option: ")
+        if choice == "4":
+            break
+        elif choice == "1":
+            add_expenses(expenses)
+        elif choice == "2":
+            for expense in expenses:
+                amount = expense["amount"]/100
+                print(f"{expense["category"]} : €{amount:.2f}")
+        elif choice == "3":
+            show_summary(expenses)
+        else: 
+            print("Invalid option. Please choose between 1 and 4.")
 
 
+if __name__ == "__main__":
+    main()
