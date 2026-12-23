@@ -48,9 +48,9 @@ def main():
         elif choice == "1":
             add_expenses(expenses)
         elif choice == "2":
-            for expense in expenses:
+            for index, expense in enumerate(expenses, start=1):
                 amount = expense["amount"]/100
-                print(f"{expense["category"]} : €{amount:.2f}")
+                print(f"{index}. {expense["category"]} : €{amount:.2f}")
         elif choice == "3":
             show_summary(expenses)
         else: 
