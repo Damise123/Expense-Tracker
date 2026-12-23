@@ -50,5 +50,9 @@ while True:
         for expense in expenses:
             amount = expense["amount"]/100
             print(f"{expense["category"]} : €{amount:.2f}")
+    elif choice == "3":
+        show_summary(expenses)
+    else: 
+        print("Invalid option. Please choose between 1 and 4.")
 
 
