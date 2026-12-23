@@ -11,9 +11,10 @@ total = 0
 totals={}
 
 for expense in expenses:
-    total = total + expense["amount"]
     category = expense["category"]
     amount = expense["amount"]
+    total = total + amount
+    
     print(category, ":", amount)
 
 print(f"total of expense is {total} ")
