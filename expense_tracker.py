@@ -23,5 +23,7 @@ def total_by_category(expenses):
 
 result = total_by_category(expenses)
 print(result)
-total = sum(result.values())
-print(f"The total is{total}")
+total = sum(result.values())/100
+print(f"The total is €{total:.2f}")
+
+
