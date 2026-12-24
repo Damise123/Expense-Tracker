@@ -1,6 +1,6 @@
 # Expense Tracker
 
-Track spending in euros from the command line. Add, edit, delete and search transactions, or view totals by category. Enter amounts in whole cents, so €6.50 goes in as `650`.
+Track spending in euros from the command line or in your browser. Add, edit, delete and search transactions, or view totals by category and month. The command line takes amounts in whole cents, so €6.50 goes in as `650`. The website takes euros, so enter `6.50`.
 
 ## Run the tracker
 
@@ -16,6 +16,18 @@ The tracker loads `expenses.json` from the directory where you run the command. 
 
 > **Privacy tip**  
 > Git tracks `expenses.json` in this repository. Use sample data here and check your changes before pushing. For personal records, run the script from a separate folder outside the repository using the full path to `main.py`.
+
+## Run the website
+
+From the repository folder, run
+
+```sh
+python web.py
+```
+
+Then open <http://localhost:8000>. Press `Ctrl+C` in the terminal to stop it.
+
+The website uses the same `expenses.json` as the command line and is only available on your own computer. Use one at a time. The command line keeps its own copy of the list while it is open, so its next save would overwrite changes made on the website.
 
 ## Menu
 
@@ -55,6 +67,7 @@ Choose option `6` and search for `transport` to see both fares individually. If 
 ## Project files
 
 - [main.py](main.py) runs the menu, validates numbers and dates, and displays results.
+- [web.py](web.py) runs the website, and [style.css](style.css) sets how it looks.
 - [expenses.py](expenses.py) adds, edits, deletes and searches transactions.
 - [calculations.py](calculations.py) totals expenses by category and by month.
 - [storage.py](storage.py) loads and saves the transaction list as JSON.
