@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from calculations import total_by_category
 from expenses import add_expense, delete_expense, edit_expense, search_expenses
 from storage import save_expenses, load_expenses
@@ -16,12 +18,23 @@ def get_positive_integer(prompt):
         return amount
 
 
+def get_date(prompt):
+    while True:
+        try:
+            date = datetime.strptime(input(prompt).strip(), "%Y-%m-%d")
+        except ValueError:
+            print("Please enter a real date as YYYY-MM-DD.")
+            continue
+        return date.strftime("%Y-%m-%d")
+
+
 def add_expenses(expenses):
     items = get_positive_integer("How many items do you want to add: ")
     for i in range(items):
         category = input("Enter the expense category: ")
+        date = get_date("Enter the date (YYYY-MM-DD): ")
         amount = get_positive_integer("Enter amount in cents: ")
-        add_expense(expenses, category, amount)
+        add_expense(expenses, category, amount,date)
     save_expenses(expenses)
 
 
@@ -76,8 +89,9 @@ def main():
             category = input("New category: ").strip()
             while not category:
                 category = input("Category cannot be empty. New category: ").strip()
+            date = get_date("New date (YYYY-MM-DD): ")
             amount = get_positive_integer("New amount in cents: ")
-            edit_expense(expenses, number, category, amount)
+            edit_expense(expenses, number, category, amount, date)
             save_expenses(expenses)
             print("Expense updated.")
         elif choice == "6":
@@ -95,7 +109,8 @@ def show_expenses(expenses, numbered=True):
     for index, expense in enumerate(expenses, start=1):
         prefix = f"{index}. " if numbered else ""
         amount = expense["amount"] / 100
-        print(f"{prefix}{expense['category']} : €{amount:.2f}")
+        date = expense.get("date", "No date")
+        print(f"{prefix}{date} | {expense['category']} : €{amount:.2f}")
 
 
 if __name__ == "__main__":

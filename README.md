@@ -21,11 +21,11 @@ The tracker loads `expenses.json` from the directory where you run the command. 
 
 | Option | Action | What to expect |
 | --- | --- | --- |
-| 1 | Add expenses | Enter a positive item count, then a category and a positive amount in cents for each item. |
-| 2 | View all expenses | See each transaction with its current number and euro amount. |
+| 1 | Add expenses | Enter a positive item count, then a category, a date as `YYYY-MM-DD` and a positive amount in cents for each item. |
+| 2 | View all expenses | See each transaction with its current number, date and euro amount. Older records without a date show `No date`. |
 | 3 | View spending summary | See each category total and the overall total. |
 | 4 | Delete expense | Choose a number from the displayed list. Deletion is immediate. |
-| 5 | Edit expense | Choose a transaction number and enter the replacement category and amount. |
+| 5 | Edit expense | Choose a transaction number and enter the replacement category, date and amount. |
 | 6 | Search by category | Enter the full category name to see all matches, ignoring capitalisation. |
 | 7 | Exit | Close the tracker. |
 
@@ -35,11 +35,11 @@ Search finds both `Food` and `food`, but the summary groups them separately. Use
 
 Starting with an empty list, choose option `1`, enter `3` for the item count and add these expenses.
 
-| Category | Amount in cents |
-| --- | ---: |
-| Transport | 220 |
-| Food | 650 |
-| Transport | 180 |
+| Category | Date | Amount in cents |
+| --- | --- | ---: |
+| Transport | 2026-12-01 | 220 |
+| Food | 2026-12-02 | 650 |
+| Transport | 2026-12-03 | 180 |
 
 Choose option `3` to see the summary.
 
@@ -53,7 +53,7 @@ Choose option `6` and search for `transport` to see both fares individually. If 
 
 ## Project files
 
-- [main.py](main.py) runs the menu, validates numeric input and displays results.
+- [main.py](main.py) runs the menu, validates numbers and dates, and displays results.
 - [expenses.py](expenses.py) adds, edits, deletes and searches transactions.
 - [calculations.py](calculations.py) totals each category in a single pass.
 - [storage.py](storage.py) loads and saves the transaction list as JSON.
