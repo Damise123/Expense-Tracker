@@ -40,22 +40,33 @@ def main():
         print("1. Add expenses")
         print("2. View all expenses")
         print("3. View spending summary")
-        print("4. Exit")
+        print("4. Delete expense")
+        print("5. Exit")
 
         choice = input("Choose an option: ")
-        if choice == "4":
+        if choice == "5":
             break
         elif choice == "1":
             add_expenses(expenses)
         elif choice == "2":
-            for index, expense in enumerate(expenses, start=1):
-                amount = expense["amount"]/100
-                print(f"{index}. {expense["category"]} : €{amount:.2f}")
+           show_expenses(expenses)
         elif choice == "3":
             show_summary(expenses)
+        elif choice =="4":
+            show_expenses(expenses)
+            if not expenses:
+                print("No expenses to delete.")
+            else:
+                    
+                deletion = get_positive_integer("Which Expense do you want to delete: ")
+                delete_expense(expenses, deletion)
+                save_expenses(expenses)
         else: 
-            print("Invalid option. Please choose between 1 and 4.")
+            print("Invalid option. Please choose between 1 and 5.")
 
-
+def show_expenses(expenses):
+     for index, expense in enumerate(expenses, start=1):
+                    amount = expense["amount"]/100
+                    print(f"{index}. {expense["category"]} : €{amount:.2f}")
 if __name__ == "__main__":
     main()

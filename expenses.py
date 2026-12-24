@@ -7,3 +7,5 @@ def delete_expense(expenses, number):
         expenses.pop(number-1)
     else: 
         print("Invalid expense number.")
+def edit_expense(expenses, number, category, amount):
+    

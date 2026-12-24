@@ -1,19 +1,7 @@
 [
     {
-        "category": "door",
-        "amount": 111100
-    },
-    {
         "category": "Coffee",
         "amount": 245
-    },
-    {
-        "category": "Food",
-        "amount": 1446
-    },
-    {
-        "category": "Entertainment",
-        "amount": 742
     },
     {
         "category": "Entertainment",
