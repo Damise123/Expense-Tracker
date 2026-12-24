@@ -29,7 +29,7 @@ The tracker loads `expenses.json` from the directory where you run the command. 
 | 6 | Search by category | Enter the full category name to see all matches, ignoring capitalisation. |
 | 7 | Exit | Close the tracker. |
 
-Search finds both `Food` and `food`, but the summary groups them separately. Use consistent capitalisation to keep them together.
+The tracker tidies categories as you enter them, so `food` and ` Food ` are both saved as `Food` and grouped together.
 
 ## Try it with sample data
 

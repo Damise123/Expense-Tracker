@@ -18,6 +18,14 @@ def get_positive_integer(prompt):
         return amount
 
 
+def get_category(prompt):
+    while True:
+        category = input(prompt).strip().capitalize()
+        if category:
+            return category
+        print("Category cannot be empty.")
+
+
 def get_date(prompt):
     while True:
         try:
@@ -31,7 +39,7 @@ def get_date(prompt):
 def add_expenses(expenses):
     items = get_positive_integer("How many items do you want to add: ")
     for i in range(items):
-        category = input("Enter the expense category: ")
+        category = get_category("Enter the expense category: ")
         date = get_date("Enter the date (YYYY-MM-DD): ")
         amount = get_positive_integer("Enter amount in cents: ")
         add_expense(expenses, category, amount,date)
@@ -86,9 +94,7 @@ def main():
                 print("Invalid expense number.")
                 continue
 
-            category = input("New category: ").strip()
-            while not category:
-                category = input("Category cannot be empty. New category: ").strip()
+            category = get_category("New category: ")
             date = get_date("New date (YYYY-MM-DD): ")
             amount = get_positive_integer("New amount in cents: ")
             edit_expense(expenses, number, category, amount, date)
