@@ -11,3 +11,16 @@ def total_by_category(expenses):
     
 
     return totals
+
+def total_by_month(expenses):
+    totals={}
+    for expense in expenses:
+        time = expense.get("date", "No date")
+        month = time[:7]
+        amount = expense["amount"]
+        if month in totals:
+            totals[month] += amount
+        else:
+            totals[month] = amount
+
+    return totals

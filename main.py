@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from calculations import total_by_category
+from calculations import total_by_category, total_by_month
 from expenses import add_expense, delete_expense, edit_expense, search_expenses
 from storage import save_expenses, load_expenses
 
@@ -53,6 +53,13 @@ def show_summary(expenses):
     total = sum(result.values()) / 100
     print(f"The total is €{total:.2f}")
 
+
+def show_monthly_report(expenses):
+    result = total_by_month(expenses)
+    for month, amount in sorted(result.items()):
+        print(f"{month}: €{amount / 100:.2f}")
+
+
 def main():
  
     expenses = load_expenses()
@@ -64,10 +71,11 @@ def main():
         print("4. Delete expense")
         print("5. Edit expense")
         print("6. Search by category")
-        print("7. Exit")
+        print("7. View monthly report")
+        print("8. Exit")
 
         choice = input("Choose an option: ")
-        if choice == "7":
+        if choice == "8":
             break
         elif choice == "1":
             add_expenses(expenses)
@@ -107,8 +115,10 @@ def main():
                 show_expenses(results, numbered=False)
             else:
                 print("No matching expenses found.")
+        elif choice == "7":
+            show_monthly_report(expenses)
         else:
-            print("Invalid option. Please choose between 1 and 7.")
+            print("Invalid option. Please choose between 1 and 8.")
 
 
 def show_expenses(expenses, numbered=True):

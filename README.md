@@ -27,7 +27,8 @@ The tracker loads `expenses.json` from the directory where you run the command. 
 | 4 | Delete expense | Choose a number from the displayed list. Deletion is immediate. |
 | 5 | Edit expense | Choose a transaction number and enter the replacement category, date and amount. |
 | 6 | Search by category | Enter the full category name to see all matches, ignoring capitalisation. |
-| 7 | Exit | Close the tracker. |
+| 7 | View monthly report | See the total for each month in date order. Undated records are grouped under `No date`. |
+| 8 | Exit | Close the tracker. |
 
 The tracker tidies categories as you enter them, so `food` and ` Food ` are both saved as `Food` and grouped together.
 
@@ -55,5 +56,5 @@ Choose option `6` and search for `transport` to see both fares individually. If 
 
 - [main.py](main.py) runs the menu, validates numbers and dates, and displays results.
 - [expenses.py](expenses.py) adds, edits, deletes and searches transactions.
-- [calculations.py](calculations.py) totals each category in a single pass.
+- [calculations.py](calculations.py) totals expenses by category and by month.
 - [storage.py](storage.py) loads and saves the transaction list as JSON.
