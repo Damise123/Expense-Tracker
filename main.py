@@ -1,5 +1,5 @@
 from calculations import total_by_category
-from expenses import add_expense, delete_expense
+from expenses import add_expense, delete_expense, edit_expense, search_expenses
 from storage import save_expenses, load_expenses
 
 def get_positive_integer(prompt):
@@ -41,32 +41,62 @@ def main():
         print("2. View all expenses")
         print("3. View spending summary")
         print("4. Delete expense")
-        print("5. Exit")
+        print("5. Edit expense")
+        print("6. Search by category")
+        print("7. Exit")
 
         choice = input("Choose an option: ")
-        if choice == "5":
+        if choice == "7":
             break
         elif choice == "1":
             add_expenses(expenses)
         elif choice == "2":
-           show_expenses(expenses)
+            show_expenses(expenses)
         elif choice == "3":
             show_summary(expenses)
-        elif choice =="4":
+        elif choice == "4":
             show_expenses(expenses)
             if not expenses:
                 print("No expenses to delete.")
             else:
-                    
                 deletion = get_positive_integer("Which Expense do you want to delete: ")
                 delete_expense(expenses, deletion)
                 save_expenses(expenses)
-        else: 
-            print("Invalid option. Please choose between 1 and 5.")
+        elif choice == "5":
+            if not expenses:
+                print("No expenses to edit.")
+                continue
 
-def show_expenses(expenses):
-     for index, expense in enumerate(expenses, start=1):
-                    amount = expense["amount"]/100
-                    print(f"{index}. {expense["category"]} : €{amount:.2f}")
+            show_expenses(expenses)
+            number = get_positive_integer("Which expense do you want to edit? ")
+            if number > len(expenses):
+                print("Invalid expense number.")
+                continue
+
+            category = input("New category: ").strip()
+            while not category:
+                category = input("Category cannot be empty. New category: ").strip()
+            amount = get_positive_integer("New amount in cents: ")
+            edit_expense(expenses, number, category, amount)
+            save_expenses(expenses)
+            print("Expense updated.")
+        elif choice == "6":
+            category = input("Category to search for: ").strip()
+            results = search_expenses(expenses, category)
+            if results:
+                show_expenses(results, numbered=False)
+            else:
+                print("No matching expenses found.")
+        else:
+            print("Invalid option. Please choose between 1 and 7.")
+
+
+def show_expenses(expenses, numbered=True):
+    for index, expense in enumerate(expenses, start=1):
+        prefix = f"{index}. " if numbered else ""
+        amount = expense["amount"] / 100
+        print(f"{prefix}{expense['category']} : €{amount:.2f}")
+
+
 if __name__ == "__main__":
     main()

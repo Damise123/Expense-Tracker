@@ -12,3 +12,11 @@ def edit_expense(expenses, number, category, amount):
         expenses[number-1] = {"category": category, "amount": amount}
     else: 
         print("Invalid expense number.")
+
+def search_expenses(expenses, category):
+    results = []
+    for expense in expenses:
+        if expense["category"].lower() == category.lower():
+            results.append(expense)
+    return results
+
