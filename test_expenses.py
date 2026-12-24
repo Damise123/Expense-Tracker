@@ -12,6 +12,8 @@ expenses = [
 ]
 delete_expense(expenses, 1)
 assert expenses == [{"category": "Transport", "amount": 200, "date": "2026-01-20"}]
+delete_expense(expenses, 2)
+assert expenses == [{"category": "Transport", "amount": 200, "date": "2026-01-20"}]
 
 expenses = [
     {"category": "Coffee", "amount": 300, "date": "2026-01-05"},
@@ -19,6 +21,10 @@ expenses = [
 ]
 edit_expense(expenses, 2, "Groceries", 850, "2026-01-21")
 
+
+assert(expenses) ==[{"category": "Coffee", "amount": 300, "date": "2026-01-05"}, {"category": "Groceries", "amount": 850, "date": "2026-01-21"}]
+
+edit_expense(expenses, 3, "Rent", 900, "2026-01-25")
 assert(expenses) ==[{"category": "Coffee", "amount": 300, "date": "2026-01-05"}, {"category": "Groceries", "amount": 850, "date": "2026-01-21"}]
 
 expenses = [
@@ -29,3 +35,5 @@ expenses = [
 results = search_expenses(expenses, "coffee")
 assert results == [{"category": "Coffee", "amount": 300, "date": "2026-01-05"}, {"category": "Coffee", "amount": 400, "date": "2026-02-03"}]
 assert search_expenses(expenses, "Rent") == []
+
+
