@@ -1,8 +1,8 @@
 from datetime import datetime
 
+import database
 from calculations import total_by_category, total_by_month
-from expenses import add_expense, delete_expense, edit_expense, search_expenses
-from storage import save_expenses, load_expenses
+from expenses import search_expenses
 
 def get_positive_integer(prompt):
     while True:
@@ -36,14 +36,13 @@ def get_date(prompt):
         return date.strftime("%Y-%m-%d")
 
 
-def add_expenses(expenses):
+def add_expenses():
     items = get_positive_integer("How many items do you want to add: ")
     for i in range(items):
         category = get_category("Enter the expense category: ")
         date = get_date("Enter the date (YYYY-MM-DD): ")
         amount = get_positive_integer("Enter amount in cents: ")
-        add_expense(expenses, category, amount,date)
-    save_expenses(expenses)
+        database.insert_expense(category, amount, date)
 
 
 def show_summary(expenses):
@@ -61,9 +60,8 @@ def show_monthly_report(expenses):
 
 
 def main():
- 
-    expenses = load_expenses()
     while True:
+        expenses = database.get_expenses()
         print("\n=== Expense Tracker ===")
         print("1. Add expenses")
         print("2. View all expenses")
@@ -78,35 +76,32 @@ def main():
         if choice == "8":
             break
         elif choice == "1":
-            add_expenses(expenses)
+            add_expenses()
         elif choice == "2":
             show_expenses(expenses)
         elif choice == "3":
             show_summary(expenses)
-        elif choice == "4":
-            show_expenses(expenses)
+        elif choice in ("4", "5"):
+            action = "delete" if choice == "4" else "edit"
             if not expenses:
-                print("No expenses to delete.")
-            else:
-                deletion = get_positive_integer("Which Expense do you want to delete: ")
-                delete_expense(expenses, deletion)
-                save_expenses(expenses)
-        elif choice == "5":
-            if not expenses:
-                print("No expenses to edit.")
+                print(f"No expenses to {action}.")
                 continue
 
             show_expenses(expenses)
-            number = get_positive_integer("Which expense do you want to edit? ")
-            if number > len(expenses):
-                print("Invalid expense number.")
+            expense_id = get_positive_integer(f"Enter the expense ID to {action}: ")
+            if not any(expense["id"] == expense_id for expense in expenses):
+                print("Invalid expense ID.")
+                continue
+
+            if choice == "4":
+                database.delete_expense(expense_id)
+                print("Expense deleted.")
                 continue
 
             category = get_category("New category: ")
             date = get_date("New date (YYYY-MM-DD): ")
             amount = get_positive_integer("New amount in cents: ")
-            edit_expense(expenses, number, category, amount, date)
-            save_expenses(expenses)
+            database.edit_expense(expense_id, category, amount, date)
             print("Expense updated.")
         elif choice == "6":
             category = input("Category to search for: ").strip()
@@ -122,10 +117,10 @@ def main():
 
 
 def show_expenses(expenses, numbered=True):
-    for index, expense in enumerate(expenses, start=1):
-        prefix = f"{index}. " if numbered else ""
+    for expense in expenses:
+        prefix = f"{expense['id']}. " if numbered else ""
         amount = expense["amount"] / 100
-        date = expense.get("date", "No date")
+        date = expense.get("date") or "No date"
         print(f"{prefix}{date} | {expense['category']} : €{amount:.2f}")
 
 
