@@ -17,7 +17,7 @@ def insert_expense(category, amount, date=None):
 def get_expenses():
     select_query = "SELECT id, category, amount, date FROM expenses"
     cursor = connection.execute(select_query)
-    expenses = [{"category": row[0], "amount": row[1], "date": row[2]} for row in cursor.fetchall()]
+    expenses = [{"id": row[0],"category": row[1], "amount": row[2], "date": row[3]} for row in cursor.fetchall()]
     return expenses
 
 
