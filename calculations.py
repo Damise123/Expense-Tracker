@@ -15,7 +15,7 @@ def total_by_category(expenses):
 def total_by_month(expenses):
     totals={}
     for expense in expenses:
-        time = expense.get("date", "No date")
+        time = expense.get("date") or "No date"
         month = time[:7]
         amount = expense["amount"]
         if month in totals:

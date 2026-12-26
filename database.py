@@ -22,7 +22,6 @@ def get_expenses():
 
 
 def delete_expense(expense_id):
-        delete_query = "DELETE FROM expenses WHERE id = ?"
-        connection.execute(delete_query, (expense_id,))
-        connection.commit()
-
+    delete_query = "DELETE FROM expenses WHERE id = ?"
+    connection.execute(delete_query, (expense_id,))
+    connection.commit()
