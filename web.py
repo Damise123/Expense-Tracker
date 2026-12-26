@@ -7,9 +7,9 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+import database
 from calculations import total_by_category, total_by_month
-from expenses import add_expense, delete_expense, edit_expense, search_expenses
-from storage import load_expenses, save_expenses
+from expenses import search_expenses
 
 PORT = 8000
 STYLE = Path(__file__).with_name("style.css")
@@ -46,21 +46,26 @@ def read_expense(form):
     return category, cents, day.strftime("%Y-%m-%d")
 
 
+def find_expense(expenses, expense_id):
+    return next((item for item in expenses if item["id"] == expense_id), None)
+
+
 def handle_form(action, form):
-    """Add, edit or delete one expense, then save."""
-    expenses = load_expenses()
     if action == "/add":
-        add_expense(expenses, *read_expense(form))
-    else:
-        number = int(form.get("number", "0"))
-        # The page may be out of date, so check this is still the expense it showed.
-        if not 1 <= number <= len(expenses) or expenses[number - 1] != json.loads(form.get("old", "null")):
-            raise ValueError("That expense has changed since the page loaded. Try again.")
+        database.insert_expense(*read_expense(form))
+        return
+
+    expense_id = int(form.get("id", "0"))
+    # Keep the terminal from changing the row between the check and the write.
+    with database.connection:
+        database.connection.execute("BEGIN IMMEDIATE")
+        current = find_expense(database.get_expenses(), expense_id)
+        if current is None or current != json.loads(form.get("old", "null")):
+            raise ValueError("That expense changed or was deleted. Review the list and try again.")
         if action == "/edit":
-            edit_expense(expenses, number, *read_expense(form))
+            database.edit_expense(expense_id, *read_expense(form))
         else:
-            delete_expense(expenses, number)
-    save_expenses(expenses)
+            database.delete_expense(expense_id)
 
 
 def bars(totals, label=str):
@@ -72,14 +77,14 @@ def bars(totals, label=str):
     ) or "<li>Nothing yet.</li>"
 
 
-def expense_form(expenses, number, typed):
-    editing = 1 <= number <= len(expenses)
+def expense_form(expenses, expense_id, typed):
+    old = find_expense(expenses, expense_id)
+    editing = old is not None
     values = {"category": "", "amount": "", "date": date.today().isoformat()}
     hidden = ""
     if editing:
-        old = expenses[number - 1]
-        values = {"category": old["category"], "amount": f"{old['amount'] / 100:.2f}", "date": old.get("date", "")}
-        hidden = (f'<input type="hidden" name="number" value="{number}">'
+        values = {"category": old["category"], "amount": f"{old['amount'] / 100:.2f}", "date": old["date"] or ""}
+        hidden = (f'<input type="hidden" name="id" value="{expense_id}">'
                   f'<input type="hidden" name="old" value="{escape(json.dumps(old))}">')
     values.update({key: typed[key] for key in values if key in typed})
     names = "".join(f'<option value="{escape(name)}">' for name in sorted(total_by_category(expenses)))
@@ -95,17 +100,19 @@ def expense_form(expenses, number, typed):
 
 def expense_rows(expenses, search):
     matches = search_expenses(expenses, search) if search else expenses
-    numbered = [(number, item) for number, item in enumerate(expenses, start=1) if item in matches]
-    numbered.sort(key=lambda pair: pair[1].get("date", ""), reverse=True)
-    return "".join(f"""<tr><td>{escape(item.get('date', 'No date'))}</td><td>{escape(item['category'])}</td>
-<td class="money">{euros(item['amount'])}</td><td class="actions"><a href="/?edit={number}#entry">Edit</a>
+    ordered = sorted(matches, key=lambda item: item["date"] or "", reverse=True)
+    return "".join(f"""<tr><td>{escape(item['date'] or 'No date')}</td><td>{escape(item['category'])}</td>
+<td class="money">{euros(item['amount'])}</td><td class="actions"><a href="/?edit={item['id']}#entry">Edit</a>
 <form method="post" action="/delete" onsubmit="return confirm('Delete this expense?')">
-<input type="hidden" name="number" value="{number}"><input type="hidden" name="old" value="{escape(json.dumps(item))}">
-<button class="plain">Delete</button></form></td></tr>""" for number, item in numbered)
+<input type="hidden" name="id" value="{item['id']}"><input type="hidden" name="old" value="{escape(json.dumps(item))}">
+<button class="plain">Delete</button></form></td></tr>""" for item in ordered)
 
 
 def page(search="", edit=0, error="", typed=None):
-    expenses = load_expenses()
+    expenses = database.get_expenses()
+    if edit and find_expense(expenses, edit) is None:
+        error = "That expense no longer exists."
+        typed = None
     months = sorted(total_by_month(expenses).items())
     categories = sorted(total_by_category(expenses).items(), key=lambda pair: pair[1], reverse=True)
     rows = expense_rows(expenses, search)
@@ -169,8 +176,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 handle_form(self.path, form)
             except ValueError as problem:
-                number = form.get("number", "")
-                edit = int(number) if self.path == "/edit" and number.isdecimal() else 0
+                raw_id = form.get("id", "")
+                edit = int(raw_id) if self.path == "/edit" and re.fullmatch("[0-9]{1,19}", raw_id) else 0
                 self.reply(page(edit=edit, error=str(problem), typed=form), 400)
             else:
                 # Redirect so refreshing the page does not send the form again.

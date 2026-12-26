@@ -94,7 +94,7 @@ code { font-family: Consolas, monospace; font-size: 15px; overflow-wrap: anywher
 <svg id="map" viewBox="0 0 1020 432" role="group" aria-label="Map of the project's files">
   <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs>
   <rect class="later" x="792" y="172" width="216" height="256" rx="12"/>
-  <text class="label" x="900" y="200">Not connected yet</text>
+  <text class="label" x="900" y="200">Legacy JSON</text>
   <g id="edges"></g>
   <g id="boxes"></g>
   <g id="steps" aria-hidden="true"></g>
@@ -119,7 +119,7 @@ const files = {
     ["expense_form(), expense_rows(), bars()", "build the parts of the page"],
     ["euros(), month_name()", "turn cents and months into readable text"]]},
   css: {kind: "quiet", name: "style.css", job: "The website's look", x: 900, y: 52, about: "Sets the website's colours, spacing and layout", items: []},
-  expenses: {kind: "core", name: "expenses.py", job: "Changes the list", x: 140, y: 244, about: "Works on the list of expenses while the app is running", items: [
+  expenses: {kind: "core", name: "expenses.py", job: "Category search", x: 140, y: 244, about: "Works on the list of expenses while the app is running", items: [
     ["add_expense()", "adds an expense to the end of the list"],
     ["edit_expense()", "replaces the expense at a position in the list"],
     ["delete_expense()", "removes the expense at a position in the list"],
@@ -127,22 +127,22 @@ const files = {
   calc: {kind: "core", name: "calculations.py", job: "Adds up totals", x: 400, y: 244, about: "Adds up your spending", items: [
     ["total_by_category()", "gives the total for each category"],
     ["total_by_month()", "gives the total for each month"]]},
-  storage: {kind: "core", name: "storage.py", job: "Loads and saves", x: 660, y: 244, about: "Moves your expenses between the app and the file on disk", items: [
+  storage: {kind: "quiet", name: "storage.py", job: "Loads and saves", x: 900, y: 244, about: "Original file helpers, unused by the current app", items: [
     ["load_expenses()", "reads the list from expenses.json, or starts an empty list if there's no file"],
     ["save_expenses()", "writes the whole list to expenses.json"]]},
   testexp: {kind: "quiet", name: "test_expenses.py", job: "Checks expenses.py", x: 140, y: 388, about: "Checks that adding, editing, deleting and searching work", items: []},
   testcalc: {kind: "quiet", name: "test_calculations.py", job: "Checks calculations.py", x: 400, y: 388, about: "Checks that the category and month totals are right", items: []},
-  json: {kind: "quiet", name: "expenses.json", job: "Your saved expenses", x: 660, y: 388, about: "Holds your expenses. The menu and the website share this file, so use one at a time.", items: []},
-  db: {kind: "quiet", name: "database.py", job: "Database functions", x: 900, y: 244, about: "Works on one expense at a time in a database. No other file uses it yet.", items: [
+  json: {kind: "quiet", name: "expenses.json", job: "Old JSON snapshot", x: 900, y: 388, about: "Snapshot before the move to SQLite. Neither interface updates it.", items: []},
+  db: {kind: "core", name: "database.py", job: "Database functions", x: 660, y: 244, about: "The website and menu share these SQLite functions.", items: [
     ["insert_expense()", "adds an expense"],
     ["get_expenses()", "reads all expenses"],
     ["delete_expense()", "deletes an expense by its id"]]},
-  dbfile: {kind: "quiet", name: "expenses.db", job: "The database file", x: 900, y: 388, about: "The SQLite database that database.py creates and uses", items: []}
+  dbfile: {kind: "quiet", name: "expenses.db", job: "The database file", x: 660, y: 388, about: "The SQLite database that database.py creates and uses", items: []}
 };
 const sizes = {lead: [208, 72], core: [192, 64], quiet: [176, 56]};
 // Lines from the menu and website meet at a shared label, then point to the file.
 const edges = [];
-for (const [to, text] of [["expenses", "change or search"], ["calc", "add up totals"], ["storage", "load and save"]]) {
+for (const [to, text] of [["expenses", "search"], ["calc", "add up totals"], ["db", "load and save"]]) {
   const x = files[to].x;
   for (const from of ["main", "web"]) edges.push({ends: [from, to], d: `M${files[from].x} 88 L${x} 164`, plain: true});
   edges.push({ends: [to], trunk: to, d: `M${x} 164 V211`, tag: [x, 176, text]});
@@ -150,24 +150,21 @@ for (const [to, text] of [["expenses", "change or search"], ["calc", "add up tot
 edges.push({ends: ["web", "css"], d: "M634 52 H811", tag: [722, 32, "gets its look from"]});
 edges.push({ends: ["testexp", "expenses"], d: "M140 360 V277", tag: [140, 320, "tests"]});
 edges.push({ends: ["testcalc", "calc"], d: "M400 360 V277", tag: [400, 320, "tests"]});
-edges.push({ends: ["storage", "json"], d: "M660 276 V359", tag: [660, 320, "reads and writes"]});
-edges.push({ends: ["db", "dbfile"], d: "M900 272 V359", tag: [900, 320, "reads and writes"]});
+edges.push({ends: ["storage", "json"], d: "M900 272 V359", tag: [900, 320, "reads and writes"]});
+edges.push({ends: ["db", "dbfile"], d: "M660 276 V359", tag: [660, 320, "reads and writes"]});
 
 const paths = [
-  {title: "Add an expense on the website", links: ["web-expenses", "web-storage", "storage-json"], steps: [
+  {title: "Add an expense on the website", links: ["web-db", "db-dbfile"], steps: [
     ["web.py", "do_POST() receives the form and passes it to handle_form()"],
-    ["storage.py", "load_expenses() reads the current list from expenses.json"],
     ["web.py", "read_expense() checks what you typed. If something is wrong, it stops here and nothing is saved"],
-    ["expenses.py", "add_expense() adds it to the list"],
-    ["storage.py", "save_expenses() writes the list back to expenses.json"],
+    ["database.py", "insert_expense() saves one row in expenses.db"],
     ["web.py", "sends you back to the page, now showing the new expense"]]},
-  {title: "Add an expense in the menu", links: ["main-expenses", "main-storage", "storage-json"], steps: [
-    ["storage.py", "load_expenses() reads the list once, when the menu starts"],
+  {title: "Add an expense in the menu", links: ["main-db", "db-dbfile"], steps: [
+    ["database.py", "get_expenses() reads SQLite each time the menu repeats"],
     ["main.py", "add_expenses() asks for the category, date and amount"],
-    ["expenses.py", "add_expense() adds it to the list"],
-    ["storage.py", "save_expenses() writes the list to expenses.json"]]},
-  {title: "See totals by month in the menu", links: ["main-calc", "main-storage", "storage-json"], steps: [
-    ["storage.py", "load_expenses() reads the list once, when the menu starts"],
+    ["database.py", "insert_expense() saves one row in expenses.db"]]},
+  {title: "See totals by month in the menu", links: ["main-calc", "main-db", "db-dbfile"], steps: [
+    ["database.py", "get_expenses() reads SQLite each time the menu repeats"],
     ["main.py", "show_monthly_report() runs when you choose option 7"],
     ["calculations.py", "total_by_month() adds up each month"],
     ["main.py", "prints the months in order"]]}

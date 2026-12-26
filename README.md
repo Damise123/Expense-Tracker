@@ -12,10 +12,10 @@ From the repository folder, run
 python main.py
 ```
 
-The tracker loads `expenses.json` from the directory where you run the command. If the file is missing, the tracker starts with an empty list. It saves changes after you finish adding a batch, edit a transaction or delete one.
+Both interfaces open `expenses.db` in the directory where you run the command. SQLite creates an empty database if none exists. Each add, edit or deletion is saved immediately.
 
 > **Privacy tip**  
-> Git tracks `expenses.json` in this repository. Use sample data here and check your changes before pushing. For personal records, run the script from a separate folder outside the repository using the full path to `main.py`.
+> Git tracks the sample `expenses.db` and the old `expenses.json`. For personal records, run both scripts by their full paths from the same private folder outside the repository.
 
 ## Run the website
 
@@ -27,17 +27,17 @@ python web.py
 
 Then open <http://localhost:8000>. Press `Ctrl+C` in the terminal to stop it.
 
-The website uses the same `expenses.json` as the command line and is only available on your own computer. Use one at a time. The command line keeps its own copy of the list while it is open, so its next save would overwrite changes made on the website.
+The website runs locally. Refresh the page to see terminal changes. The terminal reloads the database each time the menu repeats. If an expense changes while a web form is open, review the latest values before trying again.
 
 ## Menu
 
 | Option | Action | What to expect |
 | --- | --- | --- |
 | 1 | Add expenses | Enter a positive item count, then a category, a date as `YYYY-MM-DD` and a positive amount in cents for each item. |
-| 2 | View all expenses | See each transaction with its current number, date and euro amount. Older records without a date show `No date`. |
+| 2 | View all expenses | See each transaction with its stable ID, date and euro amount. Older records without a date show `No date`. |
 | 3 | View spending summary | See each category total and the overall total. |
-| 4 | Delete expense | Choose a number from the displayed list. Deletion is immediate. |
-| 5 | Edit expense | Choose a transaction number and enter the replacement category, date and amount. |
+| 4 | Delete expense | Choose an ID from the displayed list. Deletion is immediate. |
+| 5 | Edit expense | Choose a transaction ID and enter the replacement category, date and amount. |
 | 6 | Search by category | Enter the full category name to see all matches, ignoring capitalisation. |
 | 7 | View monthly report | See the total for each month in date order. Undated records are grouped under `No date`. |
 | 8 | Exit | Close the tracker. |
@@ -68,7 +68,8 @@ Choose option `6` and search for `transport` to see both fares individually. If 
 
 - [main.py](main.py) runs the menu, validates numbers and dates, and displays results.
 - [web.py](web.py) runs the website, and [style.css](style.css) sets how it looks.
-- [expenses.py](expenses.py) adds, edits, deletes and searches transactions.
+- [expenses.py](expenses.py) provides category search and the original list helpers.
 - [calculations.py](calculations.py) totals expenses by category and by month.
-- [storage.py](storage.py) loads and saves the transaction list as JSON.
+- [database.py](database.py) reads and writes the shared SQLite database.
+- [storage.py](storage.py) contains the old JSON helpers.
 - [project-map.html](project-map.html) is a clickable map of how these files work together. Download it and open it in your browser.
