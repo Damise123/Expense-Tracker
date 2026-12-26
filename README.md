@@ -71,3 +71,4 @@ Choose option `6` and search for `transport` to see both fares individually. If 
 - [expenses.py](expenses.py) adds, edits, deletes and searches transactions.
 - [calculations.py](calculations.py) totals expenses by category and by month.
 - [storage.py](storage.py) loads and saves the transaction list as JSON.
+- [project-map.html](project-map.html) is a clickable map of how these files work together. Download it and open it in your browser.

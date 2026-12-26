@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expense Tracker: simple map</title>
+<style>
+/* Polished with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f3f6f4, #131a17);
+  --panel: light-dark(#ffffff, #1b2420);
+  --ink: light-dark(#17231d, #e5ede8);
+  --muted: light-dark(#54645b, #9fb0a6);
+  --rule: light-dark(#d5dfd9, #33413a);
+  --wire: light-dark(#8fa399, #5a6d63);
+  --accent: light-dark(#0b6b46, #5cc795);
+  --on-accent: light-dark(#ffffff, #10201a);
+  --ease: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/24px "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1088px; margin: 0 auto; padding: 32px 24px 48px; }
+h1 { margin: 0; font-size: 28px; line-height: 32px; font-weight: 500; }
+main > p { margin: 8px 0 24px; color: var(--muted); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+button { font: inherit; min-height: 40px; padding: 8px 16px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; transition: background-color var(--ease), border-color var(--ease), transform var(--ease); }
+button:hover { border-color: var(--accent); }
+button:active { transform: scale(.98); }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.clear { border-color: transparent; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+button.clear[hidden] { display: block; visibility: hidden; }
+.map { overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 760px; height: auto; font: 14px "Segoe UI", system-ui, sans-serif; }
+text { text-anchor: middle; }
+.edge { fill: none; stroke: var(--wire); stroke-width: 1.5; marker-end: url(#tip); transition: stroke var(--ease), opacity var(--ease); }
+.edge.plain { marker-end: none; }
+#tip path { fill: context-stroke; }
+.label { fill: var(--muted); }
+.gap { fill: var(--page); }
+.later { fill: none; stroke: var(--wire); stroke-dasharray: 4 4; }
+.box { cursor: pointer; }
+.box rect { fill: var(--panel); stroke: var(--rule); transition: stroke var(--ease); }
+.box .name { fill: var(--ink); font-size: 16px; font-weight: 500; }
+.box .job { fill: var(--muted); }
+.box.lead rect { stroke: var(--ink); stroke-width: 1.5; }
+.box.lead .name { font-size: 20px; }
+.box.quiet rect { fill: var(--page); }
+.box.quiet .name { fill: var(--muted); font-size: 15px; font-weight: 400; }
+.box.quiet .job { font-size: 13px; }
+.box:hover rect { stroke: var(--accent); }
+.box:focus { outline: none; }
+.box:focus-visible rect { stroke: var(--accent); stroke-width: 4; }
+svg.picked .box:not(.on) .name { fill: var(--muted); }
+svg.picked .box:not(.on, :hover, :focus-visible) rect { stroke: var(--rule); }
+svg.picked .edge:not(.on) { opacity: .4; }
+svg.picked .edge.on { stroke: var(--accent); stroke-width: 2.5; }
+svg.picked .box.on rect { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+svg.picked .box.on .name { fill: var(--ink); }
+svg.picked .tag.on .label { fill: var(--accent); }
+.step circle { fill: var(--accent); stroke: var(--page); stroke-width: 2; }
+.step text { fill: var(--on-accent); font-size: 13px; font-weight: 600; }
+#details { margin-top: 24px; padding: 20px 24px; background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; }
+#details h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; scroll-margin: 24px; }
+#details p { margin: 4px 0 0; color: var(--muted); }
+#details p:empty { display: none; }
+/* Cash book entries: number, file, what it did */
+.book { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.book li { display: grid; grid-template-columns: 216px minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+.book.steps li { grid-template-columns: 40px 176px minmax(0, 1fr); }
+.book li > * { padding: 8px 16px 8px 0; }
+.book li > :last-child { padding: 8px 0 8px 16px; border-left: 1px solid var(--rule); }
+.book .no { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+code { font-family: Consolas, monospace; font-size: 15px; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  main { padding: 24px 16px 40px; }
+  #details { padding: 16px; }
+  .book li { grid-template-columns: minmax(0, 1fr); padding: 8px 0; }
+  .book.steps li { grid-template-columns: 32px minmax(0, 1fr); }
+  .book li > * { padding: 0; }
+  .book li > :last-child { padding: 0; border-left: 0; }
+  .book.steps li > :last-child { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+<h1>How the Expense Tracker fits together</h1>
+<p>Click a file to see what's inside it, or pick a path to follow it step by step</p>
+<div class="buttons" id="buttons"></div>
+<div class="map">
+<svg id="map" viewBox="0 0 1020 432" role="group" aria-label="Map of the project's files">
+  <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs>
+  <rect class="later" x="792" y="172" width="216" height="256" rx="12"/>
+  <text class="label" x="900" y="200">Not connected yet</text>
+  <g id="edges"></g>
+  <g id="boxes"></g>
+  <g id="steps" aria-hidden="true"></g>
+</svg>
+</div>
+<section id="details" aria-live="polite"></section>
+</main>
+<script>
+const files = {
+  main: {kind: "lead", name: "main.py", job: "The menu", x: 270, y: 52, about: "Runs the menu you use in the terminal", items: [
+    ["main()", "shows the menu and runs the option you choose"],
+    ["add_expenses()", "asks for one or more expenses, then saves them"],
+    ["show_expenses()", "prints the list of expenses"],
+    ["show_summary()", "prints the total for each category"],
+    ["show_monthly_report()", "prints the total for each month"],
+    ["get_category(), get_date(), get_positive_integer()", "keep asking until you type something valid"]]},
+  web: {kind: "lead", name: "web.py", job: "The website", x: 530, y: 52, about: "Runs the website you open in your browser", items: [
+    ["Handler", "receives requests from the browser and sends back pages"],
+    ["handle_form()", "adds, edits or deletes one expense, then saves"],
+    ["read_expense()", "checks what you typed in the form"],
+    ["page()", "builds the whole page"],
+    ["expense_form(), expense_rows(), bars()", "build the parts of the page"],
+    ["euros(), month_name()", "turn cents and months into readable text"]]},
+  css: {kind: "quiet", name: "style.css", job: "The website's look", x: 900, y: 52, about: "Sets the website's colours, spacing and layout", items: []},
+  expenses: {kind: "core", name: "expenses.py", job: "Changes the list", x: 140, y: 244, about: "Works on the list of expenses while the app is running", items: [
+    ["add_expense()", "adds an expense to the end of the list"],
+    ["edit_expense()", "replaces the expense at a position in the list"],
+    ["delete_expense()", "removes the expense at a position in the list"],
+    ["search_expenses()", "finds expenses in one category"]]},
+  calc: {kind: "core", name: "calculations.py", job: "Adds up totals", x: 400, y: 244, about: "Adds up your spending", items: [
+    ["total_by_category()", "gives the total for each category"],
+    ["total_by_month()", "gives the total for each month"]]},
+  storage: {kind: "core", name: "storage.py", job: "Loads and saves", x: 660, y: 244, about: "Moves your expenses between the app and the file on disk", items: [
+    ["load_expenses()", "reads the list from expenses.json, or starts an empty list if there's no file"],
+    ["save_expenses()", "writes the whole list to expenses.json"]]},
+  testexp: {kind: "quiet", name: "test_expenses.py", job: "Checks expenses.py", x: 140, y: 388, about: "Checks that adding, editing, deleting and searching work", items: []},
+  testcalc: {kind: "quiet", name: "test_calculations.py", job: "Checks calculations.py", x: 400, y: 388, about: "Checks that the category and month totals are right", items: []},
+  json: {kind: "quiet", name: "expenses.json", job: "Your saved expenses", x: 660, y: 388, about: "Holds your expenses. The menu and the website share this file, so use one at a time.", items: []},
+  db: {kind: "quiet", name: "database.py", job: "Database functions", x: 900, y: 244, about: "Works on one expense at a time in a database. No other file uses it yet.", items: [
+    ["insert_expense()", "adds an expense"],
+    ["get_expenses()", "reads all expenses"],
+    ["delete_expense()", "deletes an expense by its id"]]},
+  dbfile: {kind: "quiet", name: "expenses.db", job: "The database file", x: 900, y: 388, about: "The SQLite database that database.py creates and uses", items: []}
+};
+const sizes = {lead: [208, 72], core: [192, 64], quiet: [176, 56]};
+// Lines from the menu and website meet at a shared label, then point to the file.
+const edges = [];
+for (const [to, text] of [["expenses", "change or search"], ["calc", "add up totals"], ["storage", "load and save"]]) {
+  const x = files[to].x;
+  for (const from of ["main", "web"]) edges.push({ends: [from, to], d: `M${files[from].x} 88 L${x} 164`, plain: true});
+  edges.push({ends: [to], trunk: to, d: `M${x} 164 V211`, tag: [x, 176, text]});
+}
+edges.push({ends: ["web", "css"], d: "M634 52 H811", tag: [722, 32, "gets its look from"]});
+edges.push({ends: ["testexp", "expenses"], d: "M140 360 V277", tag: [140, 320, "tests"]});
+edges.push({ends: ["testcalc", "calc"], d: "M400 360 V277", tag: [400, 320, "tests"]});
+edges.push({ends: ["storage", "json"], d: "M660 276 V359", tag: [660, 320, "reads and writes"]});
+edges.push({ends: ["db", "dbfile"], d: "M900 272 V359", tag: [900, 320, "reads and writes"]});
+
+const paths = [
+  {title: "Add an expense on the website", links: ["web-expenses", "web-storage", "storage-json"], steps: [
+    ["web.py", "do_POST() receives the form and passes it to handle_form()"],
+    ["storage.py", "load_expenses() reads the current list from expenses.json"],
+    ["web.py", "read_expense() checks what you typed. If something is wrong, it stops here and nothing is saved"],
+    ["expenses.py", "add_expense() adds it to the list"],
+    ["storage.py", "save_expenses() writes the list back to expenses.json"],
+    ["web.py", "sends you back to the page, now showing the new expense"]]},
+  {title: "Add an expense in the menu", links: ["main-expenses", "main-storage", "storage-json"], steps: [
+    ["storage.py", "load_expenses() reads the list once, when the menu starts"],
+    ["main.py", "add_expenses() asks for the category, date and amount"],
+    ["expenses.py", "add_expense() adds it to the list"],
+    ["storage.py", "save_expenses() writes the list to expenses.json"]]},
+  {title: "See totals by month in the menu", links: ["main-calc", "main-storage", "storage-json"], steps: [
+    ["storage.py", "load_expenses() reads the list once, when the menu starts"],
+    ["main.py", "show_monthly_report() runs when you choose option 7"],
+    ["calculations.py", "total_by_month() adds up each month"],
+    ["main.py", "prints the months in order"]]}
+];
+
+const NS = "http://www.w3.org/2000/svg";
+function make(tag, attrs, parent, text) {
+  const el = document.createElementNS(NS, tag);
+  for (const key in attrs) el.setAttribute(key, attrs[key]);
+  if (text) el.textContent = text;
+  parent.append(el);
+  return el;
+}
+const map = document.getElementById("map"), details = document.getElementById("details");
+for (const edge of edges) {
+  edge.line = make("path", {class: "edge" + (edge.plain ? " plain" : ""), d: edge.d}, document.getElementById("edges"));
+}
+for (const edge of edges) if (edge.tag) {
+  const [x, y, text] = edge.tag, width = text.length * 7 + 16;
+  edge.label = make("g", {class: "tag"}, document.getElementById("edges"));
+  make("rect", {class: "gap", x: x - width / 2, y: y - 12, width, height: 24}, edge.label);
+  make("text", {class: "label", x, y: y + 5}, edge.label, text);
+}
+for (const id in files) {
+  const file = files[id], [W, H] = sizes[file.kind];
+  file.box = make("g", {class: "box " + file.kind, tabindex: 0, role: "button", "aria-label": `${file.name}: ${file.job}`}, document.getElementById("boxes"));
+  make("rect", {x: file.x - W / 2, y: file.y - H / 2, width: W, height: H, rx: 12}, file.box);
+  make("text", {class: "name", x: file.x, y: file.y - 4}, file.box, file.name);
+  make("text", {class: "job", x: file.x, y: file.y + 19}, file.box, file.job);
+  file.box.addEventListener("click", () => showFile(id));
+  file.box.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") { event.preventDefault(); showFile(id); }
+  });
+}
+
+function light(boxes, isOn) {
+  map.classList.toggle("picked", boxes !== null);
+  const targets = new Set(edges.filter(edge => edge.plain && isOn(edge)).map(edge => edge.ends[1]));
+  for (const edge of edges) {
+    const on = boxes !== null && (edge.trunk ? targets.has(edge.trunk) : isOn(edge));
+    edge.line.classList.toggle("on", on);
+    if (edge.label) edge.label.classList.toggle("on", on);
+  }
+  for (const id in files) files[id].box.classList.toggle("on", boxes !== null && boxes.has(id));
+}
+function press(which) {
+  [...document.getElementById("buttons").children].forEach((button, i) => {
+    if (i < paths.length) button.setAttribute("aria-pressed", i === which);
+  });
+}
+// Number the boxes in the order a path visits them.
+function number(steps) {
+  const layer = document.getElementById("steps"), used = {};
+  layer.replaceChildren();
+  steps.forEach(([name], i) => {
+    const file = Object.values(files).find(file => file.name === name), [W, H] = sizes[file.kind];
+    const nth = used[name] = (used[name] ?? -1) + 1, x = file.x - W / 2 + 20 + nth * 24, y = file.y - H / 2;
+    const badge = make("g", {class: "step"}, layer);
+    make("circle", {cx: x, cy: y, r: 11}, badge);
+    make("text", {x, y: y + 5}, badge, String(i + 1));
+  });
+}
+function cell(tag, text, className) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  // Show function names such as page() as code
+  for (const part of text.split(/(\w+\(\))/)) {
+    if (tag === "span" && /\(\)$/.test(part)) el.append(cell("code", part));
+    else el.append(part);
+  }
+  return el;
+}
+function tell(title, about, rows, numbered) {
+  details.replaceChildren(cell("h2", title), cell("p", about));
+  if (rows.length) {
+    const book = document.createElement(numbered ? "ol" : "ul");
+    book.className = numbered ? "book steps" : "book";
+    rows.forEach(([name, words], i) => {
+      const row = document.createElement("li");
+      if (numbered) row.append(cell("span", String(i + 1), "no"));
+      row.append(cell("code", name), cell("span", words));
+      book.append(row);
+    });
+    details.append(book);
+  }
+  clear.hidden = !map.classList.contains("picked");
+}
+function showFile(id) {
+  const near = new Set([id]), touches = edge => edge.ends.length === 2 && edge.ends.includes(id);
+  edges.filter(touches).forEach(edge => edge.ends.forEach(end => near.add(end)));
+  light(near, touches);
+  number([]);
+  press(-1);
+  tell(files[id].name, files[id].about, files[id].items, false);
+  details.firstChild.scrollIntoView({block: "nearest"});
+}
+function showPath(i) {
+  const links = new Set(paths[i].links);
+  light(new Set(paths[i].links.flatMap(link => link.split("-"))), edge => links.has(edge.ends.join("-")));
+  number(paths[i].steps);
+  press(i);
+  tell(paths[i].title, "", paths[i].steps, true);
+  details.firstChild.scrollIntoView({block: "nearest"});
+}
+function reset() {
+  light(null, () => false);
+  number([]);
+  press(-1);
+  tell("Start with the top row", "The menu and the website are two ways into the same app. Both use the three files below them.", [], false);
+}
+const clear = document.createElement("button");
+for (const [i, path] of paths.entries()) {
+  const button = document.createElement("button");
+  button.type = "button"; button.textContent = path.title;
+  button.addEventListener("click", () => showPath(i));
+  document.getElementById("buttons").append(button);
+}
+clear.type = "button"; clear.className = "clear"; clear.textContent = "Clear";
+clear.addEventListener("click", reset);
+document.getElementById("buttons").append(clear);
+reset();
+</script>
+</body>
+</html>
