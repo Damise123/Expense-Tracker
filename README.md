@@ -1,33 +1,38 @@
 # Expense Tracker
 
-Track spending in euros from the command line or in your browser. Add, edit, delete and search transactions, or view totals by category and month. The command line takes amounts in whole cents, so €6.50 goes in as `650`. The website takes euros, so enter `6.50`.
+Track spending in euros from the terminal or a local website. Both interfaces use SQLite, so you can enter a purchase in one and see it in the other. Search by category or compare monthly totals.
 
-## Run the tracker
+## Quick start
 
-The tracker uses only the Python standard library. It has been tested with Python 3.14.3.
+You need Python 3 with the standard `sqlite3` module. No packages or separate database server are required.
 
-From the repository folder, run
+From the repository folder, choose an interface. The included database contains sample expenses.
 
-```sh
-python main.py
+| Interface | Command | How to enter €6.50 | How to exit |
+| --- | --- | --- | --- |
+| Terminal | `python main.py` | `650` cents | Choose option `8` |
+| [Local website](http://localhost:8000) | `python web.py` | `6.50` or `6,50` euros | Press `Ctrl+C` in the server terminal |
+
+To use both at once, run the commands in separate terminals **from the same folder**. Open <http://localhost:8000> after starting the server. Refresh the browser to see terminal changes. The terminal reloads expenses each time the menu repeats.
+
+## Where your expenses are saved
+
+Both scripts open `expenses.db` in the folder where you run the command. SQLite creates an empty database if the file is missing. If your expenses seem to have disappeared, check which folder you started the app from.
+
+Each change is saved immediately. Amounts are stored as whole cents. Each expense has a stable ID, so you can edit one of two identical purchases without changing the other. If someone edits or deletes a record while you have its web form open, the website rejects the outdated submission.
+
+**Keep personal expenses out of Git.** The repository tracks both the sample database and the old `expenses.json` file. Neither interface reads or updates the JSON file anymore. Starting with a fresh database does not import old JSON records.
+
+To start with a separate database on Windows, open PowerShell in the repository folder and run the following commands. Choose a new folder name if `MyExpenses` already contains a database.
+
+```powershell
+$tracker = (Get-Location).Path
+New-Item -ItemType Directory -Force -Path "$HOME\MyExpenses" | Out-Null
+Set-Location "$HOME\MyExpenses"
+python "$tracker\main.py"
 ```
 
-Both interfaces open `expenses.db` in the directory where you run the command. SQLite creates an empty database if none exists. Each add, edit or deletion is saved immediately.
-
-> **Privacy tip**  
-> Git tracks the sample `expenses.db` and the old `expenses.json`. For personal records, run both scripts by their full paths from the same private folder outside the repository.
-
-## Run the website
-
-From the repository folder, run
-
-```sh
-python web.py
-```
-
-Then open <http://localhost:8000>. Press `Ctrl+C` in the terminal to stop it.
-
-The website runs locally. Refresh the page to see terminal changes. The terminal reloads the database each time the menu repeats. If an expense changes while a web form is open, review the latest values before trying again.
+For the website, use `python "$tracker\web.py"` as the last command instead. The `$tracker` variable lasts only for the current PowerShell session.
 
 ## Menu
 
@@ -46,7 +51,7 @@ The tracker tidies categories as you enter them, so `food` and ` Food ` are both
 
 ## Try it with sample data
 
-Starting with an empty list, choose option `1`, enter `3` for the item count and add these expenses.
+Starting with an empty database, choose option `1`, enter `3` for the item count and add these expenses.
 
 | Category | Date | Amount in cents |
 | --- | --- | ---: |
@@ -63,6 +68,19 @@ The total is €10.50
 ```
 
 Choose option `6` and search for `transport` to see both fares individually. If you started with existing records, the summary and search results include those too.
+
+## Run the tests
+
+From the repository folder, run both scripts with assertions enabled (the Python default).
+
+```sh
+python test_calculations.py
+python test_expenses.py
+```
+
+The first checks category and monthly totals. The second checks the original list helpers and category search. Two `Invalid expense number.` messages are expected from the invalid-input tests. Both scripts should exit successfully. These scripts do not exercise SQLite or the web server.
+
+To check the shared database manually, add the three sample expenses in the terminal, then open the website from the same folder. The total should be €10.50. Edit one fare in the browser and choose option `2` in the terminal to verify the change. If the menu was already waiting for input, choose `2` again to reload.
 
 ## Project files
 
