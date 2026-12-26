@@ -13,7 +13,7 @@ From the repository folder, choose an interface. The included database contains 
 | Terminal | `python main.py` | `650` cents | Choose option `8` |
 | [Local website](http://localhost:8000) | `python web.py` | `6.50` or `6,50` euros | Press `Ctrl+C` in the server terminal |
 
-To use both at once, run the commands in separate terminals **from the same folder**. Open <http://localhost:8000> after starting the server. Refresh the browser to see terminal changes. The terminal reloads expenses each time the menu repeats.
+To use both at once, run the commands in separate terminals **from the same folder**. Open <http://localhost:8000> after starting the server. Refresh the browser to see terminal changes. The terminal reads the latest expenses when you choose a menu option.
 
 ## Where your expenses are saved
 
@@ -71,16 +71,17 @@ Choose option `6` and search for `transport` to see both fares individually. If 
 
 ## Run the tests
 
-From the repository folder, run both scripts with assertions enabled (the Python default).
+From the repository folder, run all three scripts with assertions enabled (the Python default).
 
 ```sh
 python test_calculations.py
 python test_expenses.py
+python test_database.py
 ```
 
-The first checks category and monthly totals. The second checks the original list helpers and category search. Two `Invalid expense number.` messages are expected from the invalid-input tests. Both scripts should exit successfully. These scripts do not exercise SQLite or the web server.
+The first checks category and monthly totals. The second checks the original list helpers and category search. Two `Invalid expense number.` messages are expected from the invalid-input tests. The third checks SQLite in memory, including duplicate purchases, missing IDs and stale edits. All three scripts should exit successfully. The HTTP server is tested separately.
 
-To check the shared database manually, add the three sample expenses in the terminal, then open the website from the same folder. The total should be €10.50. Edit one fare in the browser and choose option `2` in the terminal to verify the change. If the menu was already waiting for input, choose `2` again to reload.
+To check the shared database manually, add the three sample expenses in the terminal, then open the website from the same folder. The total should be €10.50. Edit one fare in the browser and choose option `2` in the terminal to verify the change.
 
 ## Project files
 

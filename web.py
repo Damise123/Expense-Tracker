@@ -43,11 +43,15 @@ def read_expense(form):
         day = datetime.strptime(form.get("date", "").strip(), "%Y-%m-%d")
     except ValueError:
         raise ValueError("Enter a real date.") from None
-    return category, cents, day.strftime("%Y-%m-%d")
+    return category, cents, day.date().isoformat()
 
 
 def find_expense(expenses, expense_id):
     return next((item for item in expenses if item["id"] == expense_id), None)
+
+
+class StaleExpense(ValueError):
+    """The row changed after the browser displayed it."""
 
 
 def handle_form(action, form):
@@ -56,16 +60,15 @@ def handle_form(action, form):
         return
 
     expense_id = int(form.get("id", "0"))
-    # Keep the terminal from changing the row between the check and the write.
-    with database.connection:
-        database.connection.execute("BEGIN IMMEDIATE")
-        current = find_expense(database.get_expenses(), expense_id)
-        if current is None or current != json.loads(form.get("old", "null")):
-            raise ValueError("That expense changed or was deleted. Review the list and try again.")
-        if action == "/edit":
-            database.edit_expense(expense_id, *read_expense(form))
-        else:
-            database.delete_expense(expense_id)
+    current = find_expense(database.get_expenses(), expense_id)
+    if current is None or current != json.loads(form.get("old", "null")):
+        raise StaleExpense("That expense changed or was deleted. Review the list and try again.")
+    if action == "/edit":
+        saved = database.edit_expense(expense_id, *read_expense(form), expected=current)
+    else:
+        saved = database.delete_expense(expense_id, expected=current)
+    if not saved:
+        raise StaleExpense("That expense changed or was deleted. Review the list and try again.")
 
 
 def bars(totals, label=str):
@@ -161,20 +164,29 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(STYLE.read_text(encoding="utf-8"), kind="text/css")
         elif url.path == "/":
             edit = query.get("edit", "")
-            self.reply(page(query.get("q", "").strip(), int(edit) if re.fullmatch("[0-9]{1,9}", edit) else 0))
+            self.reply(page(query.get("q", "").strip(), int(edit) if re.fullmatch("[0-9]{1,19}", edit) else 0))
         else:
             self.reply("Not found", 404)
 
     def do_POST(self):
-        body = self.rfile.read(int(self.headers.get("Content-Length", 0))).decode()
-        form = {key: values[0] for key, values in parse_qs(body, keep_blank_values=True).items()}
         if not self.from_this_site():
             self.reply("Forbidden", 403)
         elif self.path not in ("/add", "/edit", "/delete"):
             self.reply("Not found", 404)
         else:
             try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if not 0 < length <= 65536:
+                    raise ValueError
+                body = self.rfile.read(length).decode()
+            except ValueError:
+                self.reply("Invalid form size or encoding.", 400)
+                return
+            form = {key: values[0] for key, values in parse_qs(body, keep_blank_values=True).items()}
+            try:
                 handle_form(self.path, form)
+            except StaleExpense as problem:
+                self.reply(page(error=str(problem)), 400)
             except ValueError as problem:
                 raw_id = form.get("id", "")
                 edit = int(raw_id) if self.path == "/edit" and re.fullmatch("[0-9]{1,19}", raw_id) else 0
@@ -190,6 +202,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"Expense Tracker is at http://localhost:{PORT} (press Ctrl+C to stop)")
     try:
-        HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+        with HTTPServer(("127.0.0.1", PORT), Handler) as server:
+            server.serve_forever()
     except KeyboardInterrupt:
         print("Stopped.")
+    finally:
+        database.close_connection()

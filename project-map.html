@@ -134,7 +134,9 @@ const files = {
   testcalc: {kind: "quiet", name: "test_calculations.py", job: "Checks calculations.py", x: 400, y: 388, about: "Checks that the category and month totals are right", items: []},
   json: {kind: "quiet", name: "expenses.json", job: "Old JSON snapshot", x: 900, y: 388, about: "Snapshot before the move to SQLite. Neither interface updates it.", items: []},
   db: {kind: "core", name: "database.py", job: "Database functions", x: 660, y: 244, about: "The website and menu share these SQLite functions.", items: [
+    ["create_table()", "creates the expenses table"],
     ["insert_expense()", "adds an expense"],
+    ["edit_expense()", "updates one expense by ID"],
     ["get_expenses()", "reads all expenses"],
     ["delete_expense()", "deletes an expense by its id"]]},
   dbfile: {kind: "quiet", name: "expenses.db", job: "The database file", x: 660, y: 388, about: "The SQLite database that database.py creates and uses", items: []}
@@ -160,11 +162,10 @@ const paths = [
     ["database.py", "insert_expense() saves one row in expenses.db"],
     ["web.py", "sends you back to the page, now showing the new expense"]]},
   {title: "Add an expense in the menu", links: ["main-db", "db-dbfile"], steps: [
-    ["database.py", "get_expenses() reads SQLite each time the menu repeats"],
     ["main.py", "add_expenses() asks for the category, date and amount"],
     ["database.py", "insert_expense() saves one row in expenses.db"]]},
   {title: "See totals by month in the menu", links: ["main-calc", "main-db", "db-dbfile"], steps: [
-    ["database.py", "get_expenses() reads SQLite each time the menu repeats"],
+    ["database.py", "get_expenses() reads SQLite when you select a report"],
     ["main.py", "show_monthly_report() runs when you choose option 7"],
     ["calculations.py", "total_by_month() adds up each month"],
     ["main.py", "prints the months in order"]]}
