@@ -25,3 +25,8 @@ def delete_expense(expense_id):
     delete_query = "DELETE FROM expenses WHERE id = ?"
     connection.execute(delete_query, (expense_id,))
     connection.commit()
+
+def edit_expense(expense_id, category, amount, date=None):
+    edit_query = "UPDATE expenses SET category = ?, amount = ?, date = ? WHERE id = ?"
+    connection.execute(edit_query, (category, amount, date, expense_id))
+    connection.commit()
